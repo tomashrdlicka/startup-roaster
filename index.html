@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Startup Roaster 🔥 - Your Idea Is Terrible</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0a0a0a;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 60px 20px 40px;
+      background: linear-gradient(180deg, #1a0a00 0%, #0a0a0a 100%);
+    }
+
+    header h1 {
+      font-size: 3.5rem;
+      background: linear-gradient(90deg, #ff4500, #ff8c00, #ff4500);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 1.2rem;
+      color: #888;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .input-section {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 30px;
+    }
+
+    .input-section label {
+      display: block;
+      font-size: 1rem;
+      color: #aaa;
+      margin-bottom: 12px;
+    }
+
+    textarea {
+      width: 100%;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 1rem;
+      padding: 16px;
+      resize: vertical;
+      min-height: 100px;
+      font-family: inherit;
+    }
+
+    textarea:focus { outline: none; border-color: #ff4500; }
+
+    button {
+      margin-top: 16px;
+      width: 100%;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #ff4500, #cc3700);
+      color: #fff;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.85; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .roast-output {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 30px;
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .roast-output h2 {
+      color: #ff4500;
+      margin-bottom: 6px;
+      font-size: 1.3rem;
+    }
+
+    .roast-output .verdict {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .roast-output .roast-text {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: #ccc;
+    }
+
+    .score-bar {
+      margin-top: 24px;
+      background: #1e1e1e;
+      border-radius: 8px;
+      overflow: hidden;
+      height: 32px;
+      position: relative;
+    }
+
+    .score-bar .fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff4500, #ff8c00);
+      transition: width 1s ease;
+      border-radius: 8px;
+    }
+
+    .score-bar .label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #fff;
+    }
+
+    .history { margin-top: 40px; }
+    .history h3 { color: #555; margin-bottom: 12px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+    .history-item {
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .history-item:hover { border-color: #ff4500; }
+    .history-item .idea { color: #aaa; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-item .score { color: #ff4500; font-weight: 700; float: right; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    footer { text-align: center; padding: 40px 20px; color: #333; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Startup Roaster</h1>
+    <p>Pitch your billion-dollar idea and we'll tell you why it's worthless.</p>
+  </header>
+
+  <div class="container">
+    <div class="input-section">
+      <label>Describe your startup idea</label>
+      <textarea id="idea" placeholder="e.g. Uber but for dogs..."></textarea>
+      <button id="roastBtn" onclick="roast()">Roast My Idea</button>
+    </div>
+
+    <div class="roast-output" id="output">
+      <h2 id="roastTitle"></h2>
+      <div class="verdict" id="verdict"></div>
+      <div class="roast-text" id="roastText"></div>
+      <div class="score-bar">
+        <div class="fill" id="scoreFill"></div>
+        <div class="label" id="scoreLabel"></div>
+      </div>
+    </div>
+
+    <div class="history" id="historySection" style="display:none">
+      <h3>Previously Destroyed Ideas</h3>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <footer>No startups were funded in the making of this website.</footer>
+
+  <script>
+    const roasts = [
+      {
+        title: "Congratulations, You Reinvented Something Nobody Asked For",
+        templates: [
+          "So let me get this straight: {idea}. That's just {existing} with extra steps and less funding. VCs are going to laugh you out of the room — and not in the 'they laughed at Airbnb too' way.",
+          "Ah yes, {idea}. The world has been waiting for exactly nobody to build this. You've somehow found the intersection of 'technically possible' and 'absolutely pointless.'",
+          "'{idea}' — I ran this through our proprietary algorithm and it returned: 'have you considered getting a real job?' Your TAM is literally your mom and her book club.",
+        ]
+      },
+      {
+        title: "The Market Has Spoken (It Said No)",
+        templates: [
+          "Let me translate '{idea}' into investor-speak: 'I have no moat, no revenue model, and my competitive advantage is vibes.' You'd raise more money with a lemonade stand.",
+          "'{idea}' is the kind of thing that gets 3 likes on Product Hunt — all from your co-founders' alt accounts. The market for this is smaller than your runway, which is saying something.",
+          "I've seen thousands of startup pitches. '{idea}' ranks somewhere between 'Juicero' and 'that guy who tried to sell bottled air.' At least bottled air guy had a product.",
+        ]
+      },
+      {
+        title: "Peak Silicon Valley Delusion",
+        templates: [
+          "'{idea}' — this is what happens when someone reads too many TechCrunch articles and thinks 'disruption' is a personality trait. Your burn rate will be legendary, your revenue will not.",
+          "You want to build '{idea}'? In this economy? That's not a startup, that's a very expensive hobby. Even ChatGPT couldn't hallucinate a business model for this.",
+          "'{idea}' has the same energy as adding blockchain to a toaster. You've taken a non-problem and engineered a solution that creates three new problems. Investors call this 'a hard pass.'",
+        ]
+      },
+      {
+        title: "This Is Why We Can't Have Nice Things",
+        templates: [
+          "'{idea}' — congratulations, you've described a solution in search of a problem, wrapped in a pitch deck full of hockey-stick graphs that even you don't believe. Your CAC will be higher than your LTV by approximately… all of it.",
+          "Let me put '{idea}' gently: if this were a good idea, someone with more money and better engineers would have already built it. They didn't. Think about why.",
+          "'{idea}' is giving 'I watched one Y Combinator video and now I'm an entrepreneur.' The only thing this will disrupt is your savings account.",
+        ]
+      },
+    ];
+
+    const verdicts = [
+      "USELESSNESS RATING",
+      "DUMPSTER FIRE INDEX",
+      "INVESTOR REPELLENT SCORE",
+      "DELUSION METER",
+      "MONEY PIT POTENTIAL",
+    ];
+
+    const existingProducts = [
+      "email", "a spreadsheet", "Google", "a WhatsApp group", "Craigslist",
+      "a Post-it note", "common sense", "a phone call", "an intern", "a to-do list",
+    ];
+
+    let history = [];
+
+    function roast() {
+      const idea = document.getElementById('idea').value.trim();
+      if (!idea) return;
+
+      const btn = document.getElementById('roastBtn');
+      btn.disabled = true;
+      btn.textContent = 'Incinerating...';
+
+      setTimeout(() => {
+        const category = roasts[Math.floor(Math.random() * roasts.length)];
+        const template = category.templates[Math.floor(Math.random() * category.templates.length)];
+        const existing = existingProducts[Math.floor(Math.random() * existingProducts.length)];
+        const text = template.replace(/\{idea\}/g, idea).replace(/\{existing\}/g, existing);
+        const score = Math.floor(Math.random() * 30) + 70; // 70-99% useless
+        const verdict = verdicts[Math.floor(Math.random() * verdicts.length)];
+
+        document.getElementById('roastTitle').textContent = category.title;
+        document.getElementById('verdict').textContent = verdict;
+        document.getElementById('roastText').textContent = text;
+        document.getElementById('scoreFill').style.width = score + '%';
+        document.getElementById('scoreLabel').textContent = score + '% Useless';
+        document.getElementById('output').style.display = 'block';
+
+        history.unshift({ idea: idea.substring(0, 80), score });
+        renderHistory();
+
+        btn.disabled = false;
+        btn.textContent = 'Roast Another One';
+      }, 1500);
+    }
+
+    function renderHistory() {
+      if (history.length < 2) { document.getElementById('historySection').style.display = 'none'; return; }
+      document.getElementById('historySection').style.display = 'block';
+      document.getElementById('historyList').innerHTML = history.slice(1, 6).map(h =>
+        `<div class="history-item"><span class="score">${h.score}%</span><span class="idea">${h.idea}</span></div>`
+      ).join('');
+    }
+
+    document.getElementById('idea').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); roast(); }
+    });
+  </script>
+</body>
+</html>
